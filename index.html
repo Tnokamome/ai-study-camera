@@ -1,42 +1,29 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>AI質問カメラ</title><style>
-*{box-sizing:border-box}body{margin:0;background:#111827;color:#fff;font:16px system-ui,sans-serif}main{max-width:850px;margin:auto;padding:12px 16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}h1{font-size:20px;margin:0}button,label.pick{font:inherit;color:inherit;background:#293548;border:0;border-radius:12px;padding:10px 12px;cursor:pointer}button.primary,label.pick{background:#2563eb}button:disabled{opacity:.4}section[hidden]{display:none} .center{text-align:center} .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px} .selected{outline:2px solid #60a5fa;background:#16458a}textarea,input[type=text]{width:100%;background:#202c3e;color:white;border:1px solid #536177;border-radius:10px;padding:12px;font:inherit}textarea{min-height:110px;margin:12px 0}canvas{display:block;max-width:100%;touch-action:none;margin:auto}img{max-width:100%;max-height:30vh;object-fit:contain;display:block;margin:auto}#stage{position:relative;display:table;margin:auto;max-width:100%}.bar{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}small,p{color:#bac5d5}dialog{background:#172235;color:white;border:1px solid #536177;border-radius:16px;width:min(94%,600px);max-height:85vh;overflow:auto}dialog::backdrop{background:#0009}.entry{display:flex;gap:8px;align-items:center;margin:8px 0}.entry span{flex:1}#status{white-space:pre-wrap} .shutter{display:inline-flex;width:76px;height:76px;border:5px solid white;border-radius:50%;align-items:center;justify-content:center;background:#263244}.shutter:after{content:'';width:54px;height:54px;border-radius:50%;background:white}
-#templates h4{font-size:14px;margin:16px 0 7px;color:#475569}#templates .grid{margin-bottom:8px}#ask h3{font-size:15px;margin:12px 0 8px}#ask .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#templates button{background:#fff;color:#172033;border:1px solid #d3d9e3;font-weight:600;min-height:46px;padding:10px}#templates button.selected{background:#dbeafe;border-color:#2563eb;outline:2px solid #2563eb}body:has(#ask:not([hidden])){background:#f3f5f9;color:#172033}#ask textarea{background:white;color:#172033;border-color:#cbd5e1;min-height:100px}#ask small,body:has(#ask:not([hidden])) #status{color:#475569}#ask button:not(.primary):not(#templates button){background:#e2e8f0;color:#172033}#ask #share{flex:1;min-height:48px}#ask img{max-height:23vh}#ask .bar{margin:8px 0}#crop .bar{position:sticky;bottom:0;background:#111827;padding:8px} 
-body,body:has(#ask:not([hidden])){background:#fff;color:#172033}button,label.pick,#ask button:not(.primary):not(#templates button){background:#f4f6f8;color:#172033;border:1px solid #d8dee7}button.primary,label.pick,#ask button.primary{background:#2563eb;color:#fff;border-color:#2563eb}small,p,#ask small{color:#526174}textarea,input[type=text],dialog{background:#fff;color:#172033;border-color:#cbd5e1}#crop .bar{background:#fff}#templates button.selected{background:#dbeafe}.shutter{background:#fff;border:3px solid #2563eb;padding:6px}.shutter:after{background:#2563eb}.shutter:active{transform:scale(.95)}#share,#gemini{flex:1;min-height:48px}#ask #gemini{background:#fff;color:#174ea6;border:1px solid #2563eb}#stage{outline:1px solid #d8dee7}header{padding-bottom:8px;border-bottom:1px solid #e5e7eb}
-
-.camera-panel{width:100%;max-width:720px;margin:0 auto;padding:8px;border:1px solid #d8dee7;border-radius:20px;background:#fff}
-.camera-view{position:relative;width:100%;height:min(70vh,680px);min-height:360px;background:#0f172a;border-radius:14px;overflow:hidden;display:grid;place-items:center;touch-action:none}
-.camera-view video{width:100%;height:100%;object-fit:contain;transform-origin:center center;transition:transform .08s ease-out}
-.camera-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33%,#ffffffaa 33%,#ffffffaa 33.3%,transparent 33.3%,transparent 66%,#ffffffaa 66%,#ffffffaa 66.3%,transparent 66.3%),linear-gradient(to bottom,transparent 33%,#ffffffaa 33%,#ffffffaa 33.3%,transparent 33.3%,transparent 66%,#ffffffaa 66%,#ffffffaa 66.3%,transparent 66.3%)}
-.camera-grid[hidden],video[hidden]{display:none}
-.camera-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .18s ease-out}
-.camera-flash.active{opacity:.85;transition:none}
-.focus-ring{position:absolute;width:64px;height:64px;border:2px solid #facc15;border-radius:50%;transform:translate(-50%,-50%) scale(1.25);opacity:0;pointer-events:none;transition:transform .2s ease-out,opacity .25s ease-out}
-.focus-ring.show{transform:translate(-50%,-50%) scale(1);opacity:1}
-.zoom-pill{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(15,23,42,.68);padding:4px 8px;border-radius:999px;backdrop-filter:blur(4px);z-index:2}
-.zoom-pill[hidden]{display:none}
-.zoom-pill button{background:transparent;color:#fff;border:0;padding:4px 9px;border-radius:999px;font-size:13px;font-weight:600;min-height:auto}
-.zoom-pill button.active{background:#2563eb;color:#fff}
-.camera-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 6px}
-.center{padding:2px 0}
-.camera-view p{padding:16px;text-align:center;color:#e2e8f0}
-.camera-view p[hidden]{display:none}
-.upload-row{margin:10px 0 2px}
-label.pick{display:inline-block;width:100%;max-width:720px;text-align:center}
-</style></head><body><main><header><button id="back" hidden>‹ 戻る</button><h1 id="title">AI質問カメラ</h1><button id="settings">⚙ 設定</button></header><section id="home"><div class="center"><div class="camera-panel"><div class="camera-view" id="cameraBox"><video id="liveView" autoplay playsinline muted hidden></video><p id="cameraHint">カメラを起動しています...</p><div id="cameraGrid" class="camera-grid" hidden></div><div id="focusRing" class="focus-ring"></div><div id="zoomPill" class="zoom-pill" hidden><button type="button" data-zoom="1" class="active">1.0x</button><button type="button" data-zoom="1.5">1.5x</button><button type="button" data-zoom="2">2.0x</button></div><div id="cameraFlash" class="camera-flash"></div></div><div class="camera-controls"><button id="liveStart" type="button">停止</button><button id="silentShutter" class="shutter" type="button" aria-label="無音で撮影"></button><button id="gridToggle" type="button" aria-pressed="false">グリッド</button></div></div><div class="upload-row"><label class="pick">写真・スクリーンショットを選択<input id="upload" type="file" accept="image/*" multiple hidden></label></div></div></section><section id="crop" hidden><div id="stage"><canvas id="cv"></canvas></div><div class="bar"><button id="rotate">↶ 90°</button><button id="reset">全体を選択</button><button class="primary" id="confirm">✓ 確定</button></div><p>四隅・四辺をドラッグして調整。枠内をドラッグすると移動できます。</p></section><section id="ask" hidden><div id="gallery" class="grid"></div><div class="bar"><button id="addPhoto">＋ 写真を追加</button></div><img id="preview" hidden alt=""><h3>質問テンプレート（選択後に編集できます）</h3><div id="templates"></div><textarea id="prompt" placeholder="質問を入力・編集"></textarea><div class="bar"><button class="primary" id="share">ChatGPT</button><button id="gemini">Gemini</button><button id="copy">質問文をコピー</button><button id="save">PNGで保存</button></div><div class="bar"><button id="imageShare">画像のみ共有</button><button id="again">新しい画像</button></div><small>ChatGPT：画像と質問文を共有。Gemini：質問文を画像の下に合成したPNGを共有。共有シートで対象アプリを選択してください。</small></section><p id="status" role="status"></p></main><dialog id="manager"><h2>設定</h2><label>志望大学<input id="university" type="text" placeholder="例：九州大学"></label><p><label><input id="cropEnabled" type="checkbox" checked> 撮影後に切り取り</label></p><h2>追加した質問</h2><div id="entries"></div><hr><input id="label" type="text" placeholder="ボタン名"><textarea id="body" placeholder="質問文"></textarea><div class="bar"><button id="store" class="primary">追加・保存</button><button id="cancel">入力をクリア</button><button id="close">閉じる</button></div></dialog><script>
-const $=id=>document.getElementById(id);const defaults=[['方針','この問題の解法の方針を教えてください。'],['答え合わせ','私の解答の正誤を確認し、計算過程や論理、記述答案としての表現も評価してください。改善点を具体的に教えてください。'],['解説','この問題を順を追って詳しく解説してください。'],['ヒントだけ','答えや最終結果を明かさず、ヒントだけを教えてください。'],['最初のアプローチ','この問題を解く際の最初の着眼点とアプローチを教えてください。'],['計算','計算過程を省略せず詳しく説明してください。'],['上位国公立','この問題に関連する上位国公立大学の二次試験レベルの知識、応用的な解法、重要な着眼点を高校の学習範囲を基本として教えてください。単なる問題の解説にとどまらず、他の入試問題にも応用できる形で整理してください。'],['記述のポイント','記述答案で必要な根拠、論理のつなぎ方、減点されやすい点を教えてください。']];defaults.push(['別解','別の解法を示し、それぞれの利点を比較してください。'],['考え方','なぜその発想に至るのか、問題文の着眼点から説明してください。'],['関連知識','この問題に関連する知識や、周辺分野の重要事項について教えてください。
-
-問題を解くために直接必要な知識だけでなく、関連する公式・法則・現象・反応・概念、似た性質を持つもの、混同しやすい知識、例外なども含めて体系的に整理してください。
-
-高校の学習範囲を基本とし、上位国公立大学の入試にも役立つように、知識同士のつながりや共通点・相違点も説明してください。問題自体の解説よりも、関連知識を広げることを重視してください。'],['類題への応用','類題への応用方法と解法の見分け方を説明してください。']);let items;try{items=JSON.parse(localStorage.getItem('templates-v1'))||defaults}catch{items=defaults}if(!localStorage.getItem('migration-v2')){for(const t of defaults.slice(8))if(!items.some(x=>x[0]===t[0]))items.push(t);try{localStorage.setItem('templates-v1',JSON.stringify(items));localStorage.setItem('migration-v2','1')}catch{}}if(!localStorage.getItem('migration-v5')){items=items.map(t=>t[0]==='関連知識'?[t[0],defaults.find(d=>d[0]==='関連知識')[1]]:t);try{localStorage.setItem('templates-v1',JSON.stringify(items));localStorage.setItem('migration-v5','1')}catch{}}let page='home',source=null,rect,blob,url,edit=-1,selected=-1;const cv=$('cv'),ctx=cv.getContext('2d');function status(t=''){$('status').textContent=t}function show(p){page=p;for(const id of ['home','crop','ask'])$(id).hidden=id!==p;$('back').hidden=p==='home';$('title').textContent={home:'AI質問カメラ',crop:'切り取り',ask:'AI質問'}[p];status();if(p==='crop')requestAnimationFrame(draw)}function clearImage(){source=null;blob=null;if(url)URL.revokeObjectURL(url);url=null;$('preview').removeAttribute('src');cv.width=cv.height=1;$('prompt').value='';selected=-1}async function load(file){if(!file)return;try{const img=new Image();const u=URL.createObjectURL(file);try{img.src=u;await img.decode();clearImage();source=document.createElement('canvas');source.width=img.naturalWidth;source.height=img.naturalHeight;source.getContext('2d').drawImage(img,0,0)}finally{URL.revokeObjectURL(u)}full();show('crop')}catch(e){status('画像を読み込めませんでした。')}} $('upload').onchange=e=>{load(e.target.files[0]);e.target.value=''};function full(){rect={x:0,y:0,w:1,h:1};draw()}function draw(){if(!source||page!=='crop')return;const scale=Math.min((Math.min(innerWidth,850)-32)/source.width,(innerHeight*.65)/source.height,1);cv.width=Math.max(1,Math.round(source.width*scale));cv.height=Math.max(1,Math.round(source.height*scale));const W=cv.width,H=cv.height,x=rect.x*W,y=rect.y*H,w=rect.w*W,h=rect.h*H;ctx.drawImage(source,0,0,W,H);ctx.fillStyle='#0009';ctx.fillRect(0,0,W,y);ctx.fillRect(0,y+h,W,H-y-h);ctx.fillRect(0,y,x,h);ctx.fillRect(x+w,y,W-x-w,h);ctx.strokeStyle='white';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2));ctx.beginPath();for(let i=1;i<3;i++){ctx.moveTo(x+w*i/3,y);ctx.lineTo(x+w*i/3,y+h);ctx.moveTo(x,y+h*i/3);ctx.lineTo(x+w,y+h*i/3)}ctx.strokeStyle='#ffffff77';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='white';for(const a of [x,x+w/2,x+w])for(const b of [y,y+h/2,y+h])if(a!==x+w/2||b!==y+h/2)ctx.fillRect(Math.max(0,Math.min(W-8,a-4)),Math.max(0,Math.min(H-8,b-4)),8,8)}let drag;const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));function point(e){const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height}}cv.onpointerdown=e=>{const p=point(e),r={...rect},tx=24/cv.clientWidth,ty=24/cv.clientHeight;let h=Math.abs(p.x-r.x)<tx?'l':Math.abs(p.x-r.x-r.w)<tx?'r':'',v=Math.abs(p.y-r.y)<ty?'t':Math.abs(p.y-r.y-r.h)<ty?'b':'';if(p.x<r.x-tx||p.x>r.x+r.w+tx||p.y<r.y-ty||p.y>r.y+r.h+ty)return;drag={p,r,h,v};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;const p=point(e),{r,h,v}=drag,dx=p.x-drag.p.x,dy=p.y-drag.p.y;let l=r.x,t=r.y,R=l+r.w,B=t+r.h;if(!h&&!v){l=clamp(l+dx,0,1-r.w);t=clamp(t+dy,0,1-r.h);R=l+r.w;B=t+r.h}else{if(h==='l')l=clamp(l+dx,0,R-.03);if(h==='r')R=clamp(R+dx,l+.03,1);if(v==='t')t=clamp(t+dy,0,B-.03);if(v==='b')B=clamp(B+dy,t+.03,1)}rect={x:l,y:t,w:R-l,h:B-t};draw()};cv.onpointerup=cv.onpointercancel=()=>drag=null;window.addEventListener('resize',draw);$('reset').onclick=full;$('rotate').onclick=()=>{const c=document.createElement('canvas');c.width=source.height;c.height=source.width;const g=c.getContext('2d');g.translate(0,c.height);g.rotate(-Math.PI/2);g.drawImage(source,0,0);source=c;full()};$('confirm').onclick=async()=>{const c=document.createElement('canvas'),w=rect.w*source.width,h=rect.h*source.height;c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));c.getContext('2d').drawImage(source,rect.x*source.width,rect.y*source.height,w,h,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){status('画像の生成に失敗しました');return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('preview').src=url;render();show('ask');prepareGemini()};const groups=[['解く前に',['ヒントだけ','方針','最初のアプローチ']],['解いた後に',['答え合わせ','記述のポイント']],['理解を深める',['解説','計算','上位国公立','別解','考え方','関連知識','類題への応用']]];function render(){const el=$('templates');el.replaceChildren();const known=new Set(groups.flatMap(g=>g[1]));for(const [title,names] of [...groups,['追加した質問',null]]){const h=document.createElement('h4');h.textContent=title;el.append(h);const grid=document.createElement('div');grid.className='grid';el.append(grid);items.forEach(([name,body],i)=>{if(names?!names.includes(name):known.has(name))return;const b=document.createElement('button');b.textContent=name;b.classList.toggle('selected',i===selected);b.onclick=()=>{selected=i;$('prompt').value=body;render();prepareGemini()};grid.append(b)});if(!names){const b=document.createElement('button');b.textContent='＋ 質問を追加';b.onclick=openManager;grid.append(b)}}}function openManager(){edit=-1;$('label').value=$('body').value='';entries();$('manager').showModal()}function entries(){const el=$('entries');el.replaceChildren();items.forEach(([name,body],i)=>{const row=document.createElement('div');row.className='entry';const s=document.createElement('span');s.textContent=name;row.append(s);for(const [label,fn] of [['↑',()=>{if(i>0){[items[i-1],items[i]]=[items[i],items[i-1]];persist();entries()}}],['編集',()=>{edit=i;$('label').value=name;$('body').value=body}],['削除',()=>{if(confirm('削除しますか？')){items.splice(i,1);edit=-1;persist();entries()}}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)}el.append(row)})}function persist(){selected=-1;try{localStorage.setItem('templates-v1',JSON.stringify(items))}catch{status('テンプレートを端末に保存できませんでした。')}render()}$('settings').onclick=openManager;$('close').onclick=()=>$('manager').close();$('cancel').onclick=()=>{edit=-1;$('label').value=$('body').value=''};$('store').onclick=()=>{const a=$('label').value.trim(),b=$('body').value.trim();if(!a||!b)return;if(edit<0)items.push([a,b]);else items[edit]=[a,b];persist();$('cancel').click();entries()};$('back').onclick=()=>{if(page==='ask')show('crop');else{clearImage();show('home')}};$('again').onclick=()=>{clearImage();show('home')};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);status('質問文をコピーしました')}catch{status('コピーできません。質問欄から手動でコピーしてください。')}};async function shareImage(withText=true){if(!blob)return;const file=new File([blob],'question.png',{type:'image/png'});const data={files:[file]};if(withText&&$('prompt').value.trim())data.text=$('prompt').value;try{if(!navigator.share||!navigator.canShare?.(data)){status('この共有形式に対応していません。質問文をコピーして画像のみ共有を試してください。');return}await navigator.share(data)}catch(e){if(e.name!=='AbortError')status('共有エラー: '+e.name+'。Safariで開き直すか、画像のみ共有を試してください。')}}$('share').onclick=()=>shareImage(true);let combinedFile=null, generation=0;
-async function prepareGemini(){const token=++generation;combinedFile=null;$('gemini').disabled=true;if(!blob||page!=='ask')return;const prompt=$('prompt').value.trim();try{const img=new Image();img.src=url;await img.decode();if(token!==generation)return;const c=document.createElement('canvas'),g=c.getContext('2d');const W=Math.max(900,Math.min(2200,img.naturalWidth)),H=Math.round(img.naturalHeight*W/img.naturalWidth),pad=Math.round(W*.045),font=Math.round(W*.035),line=Math.ceil(font*1.55);g.font=font+'px sans-serif';const lines=[];for(const paragraph of prompt.split('
-')){let row='';for(const ch of paragraph){if(row&&g.measureText(row+ch).width>W-2*pad){lines.push(row);row=''}row+=ch}lines.push(row)}c.width=W;c.height=H+(prompt?pad*3+line*(lines.length+1):0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,W,H);if(prompt){g.fillStyle='#cbd5e1';g.fillRect(pad,H+pad/2,W-2*pad,2);g.fillStyle='#172033';g.font='bold '+font+'px sans-serif';g.textBaseline='top';g.fillText('質問',pad,H+pad);g.font=font+'px sans-serif';lines.forEach((row,i)=>g.fillText(row,pad,H+pad+line*(i+1)));}const result=await new Promise(r=>c.toBlob(r,'image/png'));if(token!==generation)return;if(!result)throw Error('PNG');combinedFile=new File([result],'question-gemini.png',{type:'image/png'});$('gemini').disabled=false;}catch(e){if(token===generation)status('Gemini用画像を生成できませんでした。')}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#fff;color:#172033;font:16px system-ui,sans-serif}main{max-width:850px;margin:auto;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}main:has(#home:not([hidden])){height:100dvh;display:flex;flex-direction:column;overflow:hidden}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e5e7eb;flex-shrink:0}h1{font-size:18px;margin:0}button,label.pick{font:inherit;color:#172033;background:#f4f6f8;border:1px solid #d8dee7;border-radius:10px;padding:8px 12px;cursor:pointer}button.primary,label.pick{background:#2563eb;color:#fff;border-color:#2563eb}button:disabled{opacity:.4}section[hidden]{display:none !important}
+#home{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.camera-panel{flex:1;min-height:0;width:100%;max-width:720px;margin:0 auto;padding:8px;border:1px solid #d8dee7;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.camera-view{position:relative;flex:1;min-height:0;width:100%;background:#0f172a;border-radius:12px;overflow:hidden;display:grid;place-items:center;touch-action:none}
+.camera-view video{width:100%;height:100%;object-fit:cover;transform-origin:center center}
+.camera-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33%,#ffffffaa 33%,#ffffffaa 33.3%,transparent 33.3%,transparent 66%,#ffffffaa 66%,#ffffffaa 66.3%,transparent 66.3%),linear-gradient(to bottom,transparent 33%,#ffffffaa 33%,#ffffffaa 33.3%,transparent 33.3%,transparent 66%,#ffffffaa 66%,#ffffffaa 66.3%,transparent 66.3%)}.camera-grid[hidden],video[hidden]{display:none}
+.camera-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .18s ease-out}.camera-flash.active{opacity:.85;transition:none}
+.focus-ring{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border:2px solid #facc15;border-radius:50%;pointer-events:none;opacity:0;transform:scale(1.25);transition:opacity .25s,transform .2s}.focus-ring.show{opacity:1;transform:scale(1)}
+.zoom-bar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:rgba(15,23,42,.62);padding:3px;border-radius:999px;backdrop-filter:blur(4px)}.zoom-bar[hidden]{display:none}.zoom-bar button{background:transparent;border:0;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;min-width:40px}.zoom-bar button.active{background:#fff;color:#0f172a}
+.camera-view p{padding:16px;text-align:center;color:#e2e8f0;font-size:14px;margin:0}.camera-view p[hidden]{display:none}
+.camera-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-shrink:0}
+.camera-controls>button:not(.shutter){padding:8px 12px;font-size:14px}
+.shutter{display:inline-flex;width:68px;height:68px;border:3px solid #2563eb;border-radius:50%;align-items:center;justify-content:center;background:#fff;padding:5px;flex-shrink:0}.shutter:after{content:'';width:50px;height:50px;border-radius:50%;background:#2563eb}.shutter:active{transform:scale(.95)}
+.home-footer{flex-shrink:0;text-align:center}.home-footer label.pick{display:block;width:100%;max-width:720px;margin:0 auto;padding:10px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.selected{outline:2px solid #60a5fa;background:#16458a}textarea,input[type=text]{width:100%;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit}textarea{min-height:100px;margin:12px 0}canvas{display:block;max-width:100%;touch-action:none;margin:auto}img{max-width:100%;max-height:23vh;object-fit:contain;display:block;margin:auto}#stage{position:relative;display:table;margin:auto;max-width:100%;outline:1px solid #d8dee7}.bar{display:flex;gap:8px;justify-content:center;margin:8px 0;flex-wrap:wrap}small,p{color:#526174}dialog{background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:16px;width:min(94%,600px);max-height:85vh;overflow:auto}dialog::backdrop{background:#0009}.entry{display:flex;gap:8px;align-items:center;margin:8px 0}.entry span{flex:1}#status{white-space:pre-wrap;margin:4px 0 0;font-size:13px}#status:empty{display:none}
+#templates h4{font-size:14px;margin:16px 0 7px;color:#475569}#templates .grid{margin-bottom:8px}#ask h3{font-size:15px;margin:12px 0 8px}#ask .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#templates button{background:#fff;color:#172033;border:1px solid #d3d9e3;font-weight:600;min-height:46px;padding:10px}#templates button.selected{background:#dbeafe;border-color:#2563eb;outline:2px solid #2563eb}#ask button:not(.primary):not(#templates button){background:#f4f6f8;color:#172033}#ask #share,#gemini{flex:1;min-height:48px}#ask #gemini{background:#fff;color:#174ea6;border:1px solid #2563eb}#crop .bar{position:sticky;bottom:0;background:#fff;padding:8px}
+</style></head><body><main><header><button id="back" hidden>‹ 戻る</button><h1 id="title">AI質問カメラ</h1><button id="settings">⚙ 設定</button></header><section id="home"><div class="camera-panel"><div class="camera-view" id="cameraBox"><video id="liveView" autoplay playsinline muted hidden></video><p id="cameraHint">カメラを起動しています...</p><div id="cameraGrid" class="camera-grid" hidden></div><div id="focusRing" class="focus-ring"></div><div id="zoomBar" class="zoom-bar" hidden><button type="button" data-z="1" class="active">1.0x</button><button type="button" data-z="1.5">1.5x</button><button type="button" data-z="2">2.0x</button></div><div id="cameraFlash" class="camera-flash"></div></div><div class="camera-controls"><button id="liveStart">停止</button><button id="silentShutter" class="shutter" type="button" aria-label="無音で撮影"></button><button id="gridToggle" aria-pressed="false">グリッド</button></div></div><div class="home-footer"><label class="pick">写真・スクリーンショットを選択<input id="upload" type="file" accept="image/*" multiple hidden></label></div></section><section id="crop" hidden><div id="stage"><canvas id="cv"></canvas></div><div class="bar"><button id="rotate">↶ 90°</button><button id="reset">全体を選択</button><button class="primary" id="confirm">✓ 確定</button></div><p>四隅・四辺をドラッグして調整。枠内をドラッグすると移動できます。</p></section><section id="ask" hidden><div id="gallery" class="grid"></div><div class="bar"><button id="addPhoto">＋ 写真を追加</button></div><img id="preview" hidden alt=""><h3>質問テンプレート（選択後に編集できます）</h3><div id="templates"></div><textarea id="prompt" placeholder="質問を入力・編集"></textarea><div class="bar"><button class="primary" id="share">ChatGPT</button><button id="gemini">Gemini</button><button id="copy">質問文をコピー</button><button id="save">PNGで保存</button></div><div class="bar"><button id="imageShare">画像のみ共有</button><button id="again">新しい画像</button></div><small>ChatGPT：画像と質問文を共有。Gemini：質問文を画像の下に合成したPNGを共有。共有シートで対象アプリを選択してください。</small></section><p id="status" role="status"></p></main><dialog id="manager"><h2>設定</h2><label>志望大学<input id="university" type="text" placeholder="例：九州大学"></label><p><label><input id="cropEnabled" type="checkbox" checked> 撮影後に切り取り</label></p><h2>追加した質問</h2><div id="entries"></div><hr><input id="label" type="text" placeholder="ボタン名"><textarea id="body" placeholder="質問文"></textarea><div class="bar"><button id="store" class="primary">追加・保存</button><button id="cancel">入力をクリア</button><button id="close">閉じる</button></div></dialog><script>
+const $=id=>document.getElementById(id);const defaults=[['方針','この問題の解法の方針を教えてください。'],['答え合わせ','私の解答の正誤を確認し、計算過程や論理、記述答案としての表現も評価してください。改善点を具体的に教えてください。'],['解説','この問題を順を追って詳しく解説してください。'],['ヒントだけ','答えや最終結果を明かさず、ヒントだけを教えてください。'],['最初のアプローチ','この問題を解く際の最初の着眼点とアプローチを教えてください。'],['計算','計算過程を省略せず詳しく説明してください。'],['上位国公立','この問題に関連する上位国公立大学の二次試験レベルの知識、応用的な解法、重要な着眼点を高校の学習範囲を基本として教えてください。単なる問題の解説にとどまらず、他の入試問題にも応用できる形で整理してください。'],['記述のポイント','記述答案で必要な根拠、論理のつなぎ方、減点されやすい点を教えてください。']];defaults.push(['別解','別の解法を示し、それぞれの利点を比較してください。'],['考え方','なぜその発想に至るのか、問題文の着眼点から説明してください。'],['関連知識','この問題に関連する知識や、周辺分野の重要事項について教えてください。\n\n問題を解くために直接必要な知識だけでなく、関連する公式・法則・現象・反応・概念、似た性質を持つもの、混同しやすい知識、例外なども含めて体系的に整理してください。\n\n高校の学習範囲を基本とし、上位国公立大学の入試にも役立つように、知識同士のつながりや共通点・相違点も説明してください。問題自体の解説よりも、関連知識を広げることを重視してください。'],['類題への応用','類題への応用方法と解法の見分け方を説明してください。']);let items;try{items=JSON.parse(localStorage.getItem('templates-v1'))||defaults}catch{items=defaults}if(!localStorage.getItem('migration-v2')){for(const t of defaults.slice(8))if(!items.some(x=>x[0]===t[0]))items.push(t);try{localStorage.setItem('templates-v1',JSON.stringify(items));localStorage.setItem('migration-v2','1')}catch{}}if(!localStorage.getItem('migration-v5')){items=items.map(t=>t[0]==='関連知識'?[t[0],defaults.find(d=>d[0]==='関連知識')[1]]:t);try{localStorage.setItem('templates-v1',JSON.stringify(items));localStorage.setItem('migration-v5','1')}catch{}}let page='home',source=null,rect,blob,url,edit=-1,selected=-1;const cv=$('cv'),ctx=cv.getContext('2d');function status(t=''){$('status').textContent=t}function show(p){page=p;for(const id of ['home','crop','ask'])$(id).hidden=id!==p;$('back').hidden=p==='home';$('title').textContent={home:'AI質問カメラ',crop:'切り取り',ask:'AI質問'}[p];status();if(p==='crop')requestAnimationFrame(draw)}function clearImage(){source=null;blob=null;if(url)URL.revokeObjectURL(url);url=null;$('preview').removeAttribute('src');cv.width=cv.height=1;$('prompt').value='';selected=-1}async function load(file){if(!file)return;try{const img=new Image();const u=URL.createObjectURL(file);try{img.src=u;await img.decode();clearImage();source=document.createElement('canvas');source.width=img.naturalWidth;source.height=img.naturalHeight;source.getContext('2d').drawImage(img,0,0)}finally{URL.revokeObjectURL(u)}full();show('crop')}catch(e){status('画像を読み込めませんでした。')}} $('upload').onchange=e=>{load(e.target.files[0]);e.target.value=''};function full(){rect={x:0,y:0,w:1,h:1};draw()}function draw(){if(!source||page!=='crop')return;const scale=Math.min((Math.min(innerWidth,850)-32)/source.width,(innerHeight*.65)/source.height,1);cv.width=Math.max(1,Math.round(source.width*scale));cv.height=Math.max(1,Math.round(source.height*scale));const W=cv.width,H=cv.height,x=rect.x*W,y=rect.y*H,w=rect.w*W,h=rect.h*H;ctx.drawImage(source,0,0,W,H);ctx.fillStyle='#0009';ctx.fillRect(0,0,W,y);ctx.fillRect(0,y+h,W,H-y-h);ctx.fillRect(0,y,x,h);ctx.fillRect(x+w,y,W-x-w,h);ctx.strokeStyle='white';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,Math.max(0,w-2),Math.max(0,h-2));ctx.beginPath();for(let i=1;i<3;i++){ctx.moveTo(x+w*i/3,y);ctx.lineTo(x+w*i/3,y+h);ctx.moveTo(x,y+h*i/3);ctx.lineTo(x+w,y+h*i/3)}ctx.strokeStyle='#ffffff77';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='white';for(const a of [x,x+w/2,x+w])for(const b of [y,y+h/2,y+h])if(a!==x+w/2||b!==y+h/2)ctx.fillRect(Math.max(0,Math.min(W-8,a-4)),Math.max(0,Math.min(H-8,b-4)),8,8)}let drag;const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));function point(e){const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height}}cv.onpointerdown=e=>{const p=point(e),r={...rect},tx=24/cv.clientWidth,ty=24/cv.clientHeight;let h=Math.abs(p.x-r.x)<tx?'l':Math.abs(p.x-r.x-r.w)<tx?'r':'',v=Math.abs(p.y-r.y)<ty?'t':Math.abs(p.y-r.y-r.h)<ty?'b':'';if(p.x<r.x-tx||p.x>r.x+r.w+tx||p.y<r.y-ty||p.y>r.y+r.h+ty)return;drag={p,r,h,v};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;const p=point(e),{r,h,v}=drag,dx=p.x-drag.p.x,dy=p.y-drag.p.y;let l=r.x,t=r.y,R=l+r.w,B=t+r.h;if(!h&&!v){l=clamp(l+dx,0,1-r.w);t=clamp(t+dy,0,1-r.h);R=l+r.w;B=t+r.h}else{if(h==='l')l=clamp(l+dx,0,R-.03);if(h==='r')R=clamp(R+dx,l+.03,1);if(v==='t')t=clamp(t+dy,0,B-.03);if(v==='b')B=clamp(B+dy,t+.03,1)}rect={x:l,y:t,w:R-l,h:B-t};draw()};cv.onpointerup=cv.onpointercancel=()=>drag=null;window.addEventListener('resize',draw);$('reset').onclick=full;$('rotate').onclick=()=>{const c=document.createElement('canvas');c.width=source.height;c.height=source.width;const g=c.getContext('2d');g.translate(0,c.height);g.rotate(-Math.PI/2);g.drawImage(source,0,0);source=c;full()};$('confirm').onclick=async()=>{const c=document.createElement('canvas'),w=rect.w*source.width,h=rect.h*source.height;c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));c.getContext('2d').drawImage(source,rect.x*source.width,rect.y*source.height,w,h,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){status('画像の生成に失敗しました');return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('preview').src=url;render();show('ask');prepareGemini()};const groups=[['解く前に',['ヒントだけ','方針','最初のアプローチ']],['解いた後に',['答え合わせ','記述のポイント']],['理解を深める',['解説','計算','上位国公立','別解','考え方','関連知識','類題への応用']]];function render(){const el=$('templates');el.replaceChildren();const known=new Set(groups.flatMap(g=>g[1]));for(const [title,names] of [...groups,['追加した質問',null]]){const h=document.createElement('h4');h.textContent=title;el.append(h);const grid=document.createElement('div');grid.className='grid';el.append(grid);items.forEach(([name,body],i)=>{if(names?!names.includes(name):known.has(name))return;const b=document.createElement('button');b.textContent=name;b.classList.toggle('selected',i===selected);b.onclick=()=>{selected=i;$('prompt').value=body;render();prepareGemini()};grid.append(b)});if(!names){const b=document.createElement('button');b.textContent='＋ 質問を追加';b.onclick=openManager;grid.append(b)}}}function openManager(){edit=-1;$('label').value=$('body').value='';entries();$('manager').showModal()}function entries(){const el=$('entries');el.replaceChildren();items.forEach(([name,body],i)=>{const row=document.createElement('div');row.className='entry';const s=document.createElement('span');s.textContent=name;row.append(s);for(const [label,fn] of [['↑',()=>{if(i>0){[items[i-1],items[i]]=[items[i],items[i-1]];persist();entries()}}],['編集',()=>{edit=i;$('label').value=name;$('body').value=body}],['削除',()=>{if(confirm('削除しますか？')){items.splice(i,1);edit=-1;persist();entries()}}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)}el.append(row)})}function persist(){selected=-1;try{localStorage.setItem('templates-v1',JSON.stringify(items))}catch{status('テンプレートを端末に保存できませんでした。')}render()}$('settings').onclick=openManager;$('close').onclick=()=>$('manager').close();$('cancel').onclick=()=>{edit=-1;$('label').value=$('body').value=''};$('store').onclick=()=>{const a=$('label').value.trim(),b=$('body').value.trim();if(!a||!b)return;if(edit<0)items.push([a,b]);else items[edit]=[a,b];persist();$('cancel').click();entries()};$('back').onclick=()=>{if(page==='ask')show('crop');else{clearImage();show('home')}};$('again').onclick=()=>{clearImage();show('home')};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);status('質問文をコピーしました')}catch{status('コピーできません。質問欄から手動でコピーしてください。')}};async function shareImage(withText=true){if(!blob)return;const file=new File([blob],'question.png',{type:'image/png'});const data={files:[file]};if(withText&&$('prompt').value.trim())data.text=$('prompt').value;try{if(!navigator.share||!navigator.canShare?.(data)){status('この共有形式に対応していません。質問文をコピーして画像のみ共有を試してください。');return}await navigator.share(data)}catch(e){if(e.name!=='AbortError')status('共有エラー: '+e.name+'。Safariで開き直すか、画像のみ共有を試してください。')}}$('share').onclick=()=>shareImage(true);let combinedFile=null, generation=0;
+async function prepareGemini(){const token=++generation;combinedFile=null;$('gemini').disabled=true;if(!blob||page!=='ask')return;const prompt=$('prompt').value.trim();try{const img=new Image();img.src=url;await img.decode();if(token!==generation)return;const c=document.createElement('canvas'),g=c.getContext('2d');const W=Math.max(900,Math.min(2200,img.naturalWidth)),H=Math.round(img.naturalHeight*W/img.naturalWidth),pad=Math.round(W*.045),font=Math.round(W*.035),line=Math.ceil(font*1.55);g.font=font+'px sans-serif';const lines=[];for(const paragraph of prompt.split('\n')){let row='';for(const ch of paragraph){if(row&&g.measureText(row+ch).width>W-2*pad){lines.push(row);row=''}row+=ch}lines.push(row)}c.width=W;c.height=H+(prompt?pad*3+line*(lines.length+1):0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,W,H);if(prompt){g.fillStyle='#cbd5e1';g.fillRect(pad,H+pad/2,W-2*pad,2);g.fillStyle='#172033';g.font='bold '+font+'px sans-serif';g.textBaseline='top';g.fillText('質問',pad,H+pad);g.font=font+'px sans-serif';lines.forEach((row,i)=>g.fillText(row,pad,H+pad+line*(i+1)));}const result=await new Promise(r=>c.toBlob(r,'image/png'));if(token!==generation)return;if(!result)throw Error('PNG');combinedFile=new File([result],'question-gemini.png',{type:'image/png'});$('gemini').disabled=false;}catch(e){if(token===generation)status('Gemini用画像を生成できませんでした。')}}
 $('prompt').addEventListener('input',prepareGemini);
 $('gemini').onclick=async()=>{if(!combinedFile)return;const data={files:[combinedFile]};try{if(!navigator.share||!navigator.canShare?.(data)){status('画像共有に対応していません。Safariで開いてください。');return}await navigator.share(data)}catch(e){if(e.name!=='AbortError')status('Gemini用画像の共有に失敗しました。')}};$('save').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='question.png';a.click()};$('imageShare').onclick=()=>shareImage(false);
 const photos=[];let queue=[], replacing=-1;const picks=new Set();
 const short=['解法の方針を教えてください。','解答の正誤と記述答案を評価してください。','この問題を順を追って解説してください。','答えを明かさずヒントだけ教えてください。','最初の着眼点とアプローチを教えてください。','計算過程を教えてください。','','記述答案のポイントを教えてください。','別解を教えてください。','解法を思いつく考え方を教えてください。','関連する周辺知識や類似概念まで広げて整理してください。','類題への応用方法を教えてください。'];
 const custom=items.filter(t=>!defaults.some(d=>d[0]===t[0]));items=defaults.map((t,i)=>[t[0],short[i]]).concat(custom);$('university').value=localStorage.getItem('university')||'';$('cropEnabled').checked=localStorage.getItem('cropEnabled')!=='false';
-function rebuild(){ $('prompt').value=[...picks].map(i=>items[i]?.[0]==='上位国公立'?`関連する周辺知識や発展的な概念を、${$('university').value.trim()||'上位国公立大学'}の二次試験を見据えて整理し、入試での活用方法も教えてください。`:items[i]?.[1]).filter(Boolean).join('
-');render();prepareGemini();}
+function rebuild(){ $('prompt').value=[...picks].map(i=>items[i]?.[0]==='上位国公立'?`関連する周辺知識や発展的な概念を、${$('university').value.trim()||'上位国公立大学'}の二次試験を見据えて整理し、入試での活用方法も教えてください。`:items[i]?.[1]).filter(Boolean).join('\n');render();prepareGemini();}
 $('university').oninput=()=>{localStorage.setItem('university',$('university').value);rebuild()};$('cropEnabled').onchange=()=>localStorage.setItem('cropEnabled',$('cropEnabled').checked);
 render=function(){const el=$('templates');el.replaceChildren();const known=new Set(groups.flatMap(g=>g[1]));for(const [title,names] of [...groups,['追加した質問',null]]){const h=document.createElement('h4');h.textContent=title;el.append(h);const grid=document.createElement('div');grid.className='grid';el.append(grid);items.forEach(([name],i)=>{if(names?!names.includes(name):known.has(name))return;const b=document.createElement('button');b.textContent=name==='上位国公立'?$('university').value.trim()||name:name;b.classList.toggle('selected',picks.has(i));b.onclick=()=>{if(picks.has(i))picks.delete(i);else{for(const j of picks){const n=items[j][0];if(['関連知識','上位国公立'].includes(name)&&['関連知識','上位国公立'].includes(n)||name==='ヒントだけ'&&['解説','別解','計算','答え合わせ'].includes(n)||n==='ヒントだけ'&&['解説','別解','計算','答え合わせ'].includes(name))picks.delete(j)}picks.add(i)}rebuild()};grid.append(b)});if(!names){const b=document.createElement('button');b.textContent='＋ 質問を追加';b.onclick=openManager;grid.append(b)}}};
 function gallery(){const g=$('gallery');g.replaceChildren();photos.forEach((p,i)=>{const d=document.createElement('div'),im=document.createElement('img');im.src=p.url;d.append(im);const bar=document.createElement('div');bar.className='bar';for(const [name,fn] of [['←',()=>{if(i){[photos[i-1],photos[i]]=[photos[i],photos[i-1]];gallery()}}],['切り取り',async()=>{replacing=i;await load(p.blob,true)}],['削除',()=>{URL.revokeObjectURL(p.url);photos.splice(i,1);gallery();if(!photos.length)show('home')} ]]){const b=document.createElement('button');b.textContent=name;b.onclick=fn;bar.append(b)}d.append(bar);g.append(d)});prepareGemini()}
@@ -44,189 +31,137 @@ load=async function(file,force=false){if(!file)return;try{const im=new Image(),u
 async function finish(){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(rect.w*source.width));c.height=Math.max(1,Math.round(rect.h*source.height));c.getContext('2d').drawImage(source,rect.x*source.width,rect.y*source.height,rect.w*source.width,rect.h*source.height,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b){status('PNG生成に失敗しました');return}const p={blob:b,url:URL.createObjectURL(b)};if(replacing>=0){URL.revokeObjectURL(photos[replacing].url);photos[replacing]=p;replacing=-1}else photos.push(p);source=null;cv.width=cv.height=1;if(queue.length){await load(queue.shift());return}show('ask');render();gallery()}
 $('confirm').onclick=finish;$('upload').onchange=e=>{queue=Array.from(e.target.files);e.target.value='';load(queue.shift())};$('addPhoto').onclick=()=>show('home');$('back').onclick=()=>{queue=[];replacing=-1;source=null;show(photos.length?'ask':'home');if(photos.length)gallery()};$('again').onclick=()=>{photos.forEach(p=>URL.revokeObjectURL(p.url));photos.length=0;picks.clear();$('prompt').value='';show('home');gallery()};
 function files(){return photos.map((p,i)=>new File([p.blob],String(i+1).padStart(2,'0')+'.png',{type:'image/png'}))}
-let gemFiles=[];prepareGemini=async function(){const token=++generation;gemFiles=[];$('gemini').disabled=true;if(!photos.length)return;try{const text=$('prompt').value.trim(),c=document.createElement('canvas'),g=c.getContext('2d'),W=1200,pad=48,font=36,line=54;let H=0,im;if(photos.length===1){im=new Image();im.src=photos[0].url;await im.decode();H=Math.round(im.height*W/im.width)}g.font=font+'px sans-serif';const lines=[];for(const para of text.split('
-')){let row='';for(const ch of para){if(row&&g.measureText(row+ch).width>W-2*pad){lines.push(row);row=''}row+=ch}lines.push(row)}c.width=W;c.height=H+pad*2+line*(lines.length+1);g.fillStyle='white';g.fillRect(0,0,W,c.height);if(im)g.drawImage(im,0,0,W,H);g.fillStyle='#172033';g.font='bold 36px sans-serif';g.textBaseline='top';g.fillText('AIへの質問',pad,H+pad);g.font=font+'px sans-serif';lines.forEach((r,i)=>g.fillText(r,pad,H+pad+line*(i+1)));const b=await new Promise(r=>c.toBlob(r,'image/png'));if(token!==generation||!b)return;gemFiles=photos.length===1?[new File([b],'question.png',{type:'image/png'})]:[...files(),new File([b],'question.png',{type:'image/png'})];$('gemini').disabled=false}catch{status('指示画像の生成に失敗しました')}};
+let gemFiles=[];prepareGemini=async function(){const token=++generation;gemFiles=[];$('gemini').disabled=true;if(!photos.length)return;try{const text=$('prompt').value.trim(),c=document.createElement('canvas'),g=c.getContext('2d'),W=1200,pad=48,font=36,line=54;let H=0,im;if(photos.length===1){im=new Image();im.src=photos[0].url;await im.decode();H=Math.round(im.height*W/im.width)}g.font=font+'px sans-serif';const lines=[];for(const para of text.split('\n')){let row='';for(const ch of para){if(row&&g.measureText(row+ch).width>W-2*pad){lines.push(row);row=''}row+=ch}lines.push(row)}c.width=W;c.height=H+pad*2+line*(lines.length+1);g.fillStyle='white';g.fillRect(0,0,W,c.height);if(im)g.drawImage(im,0,0,W,H);g.fillStyle='#172033';g.font='bold 36px sans-serif';g.textBaseline='top';g.fillText('AIへの質問',pad,H+pad);g.font=font+'px sans-serif';lines.forEach((r,i)=>g.fillText(r,pad,H+pad+line*(i+1)));const b=await new Promise(r=>c.toBlob(r,'image/png'));if(token!==generation||!b)return;gemFiles=photos.length===1?[new File([b],'question.png',{type:'image/png'})]:[...files(),new File([b],'question.png',{type:'image/png'})];$('gemini').disabled=false}catch{status('指示画像の生成に失敗しました')}};
 $('prompt').addEventListener('input',()=>prepareGemini());async function send(data){try{if(!navigator.share||!navigator.canShare?.(data)){status('この共有形式は端末で利用できません。');return}await navigator.share(data)}catch(e){if(e.name!=='AbortError')status('共有に失敗しました: '+e.name)}}$('share').onclick=()=>send({files:files(),text:$('prompt').value});$('gemini').onclick=()=>send({files:gemFiles});$('imageShare').onclick=()=>send({files:files()});$('save').onclick=()=>send({files:files()});$('save').textContent='PNGを保存・共有';$('preview').style.display='none';$('again').textContent='すべて破棄';$('prompt').placeholder='質問を選択・編集';$('ask').querySelector('small').textContent='ChatGPT：画像＋質問文。Gemini：1枚なら合成、複数なら指示専用PNGを追加。共有シートでアプリを選択。';
 const oldPersist=persist;persist=function(){picks.clear();oldPersist();rebuild()};
 
-let liveStream=null, videoTrack=null, imageCapturer=null, liveToken=0, gridOn=false;
-let currentZoom=1, minZoom=1, maxZoom=3, hasHardwareZoom=false, pinchStartDist=0, pinchStartZoom=1, focusTimer=null;
-
-function applyZoom(z){
-  currentZoom=clamp(Math.round(z*100)/100, minZoom, maxZoom);
-  if(hasHardwareZoom && videoTrack){
-    videoTrack.applyConstraints({advanced:[{zoom:currentZoom}]}).catch(()=>{});
-    $('liveView').style.transform='';
-  }else{
-    $('liveView').style.transform=currentZoom>1?`scale(${currentZoom})`:'';
-  }
-  document.querySelectorAll('#zoomPill button').forEach(b=>{
-    const bz=parseFloat(b.dataset.zoom);
-    b.classList.toggle('active', Math.abs(bz-currentZoom)<0.15);
+let liveStream=null, liveToken=0, gridOn=false, videoTrack=null, hwZoom=false, zoomLevel=1, minZoom=1, maxZoom=3, focusTimer=null, pinchStartDist=0, pinchStartZoom=1;
+function updateZoomUI(){
+  const v=$('liveView');
+  v.style.transform=hwZoom?'':`scale(${zoomLevel})`;
+  document.querySelectorAll('#zoomBar button').forEach(b=>{
+    const z=parseFloat(b.dataset.z);
+    b.classList.toggle('active',Math.abs(zoomLevel-z)<0.15);
   });
 }
-
+async function setZoom(z){
+  zoomLevel=clamp(z,minZoom,maxZoom);
+  if(hwZoom&&videoTrack){
+    try{await videoTrack.applyConstraints({advanced:[{zoom:zoomLevel}]})}catch{hwZoom=false}
+  }
+  updateZoomUI();
+}
 function stopLive(){
   liveToken++;
   if(liveStream)liveStream.getTracks().forEach(t=>t.stop());
-  liveStream=null;videoTrack=null;imageCapturer=null;
-  $('liveView').srcObject=null;$('liveView').hidden=true;$('liveView').style.transform='';
-  $('cameraHint').textContent='プレビュー停止中';$('cameraHint').hidden=false;
-  $('cameraGrid').hidden=true;$('zoomPill').hidden=true;$('liveStart').textContent='プレビュー開始';
+  liveStream=null;videoTrack=null;hwZoom=false;zoomLevel=1;
+  $('liveView').srcObject=null;$('liveView').style.transform='';$('liveView').hidden=true;
+  $('cameraHint').textContent='プレビューを開始するとカメラ映像を確認できます。';
+  $('cameraHint').hidden=false;$('cameraGrid').hidden=true;$('zoomBar').hidden=true;
+  $('liveStart').textContent='プレビュー開始';
 }
-
+async function getCameraStream(){
+  const candidates=[
+    {video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false},
+    {video:{facingMode:'environment'},audio:false},
+    {video:true,audio:false}
+  ];
+  let lastErr;
+  for(const c of candidates){
+    try{
+      return await Promise.race([
+        navigator.mediaDevices.getUserMedia(c),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('TIMEOUT')),6000))
+      ]);
+    }catch(e){lastErr=e}
+  }
+  throw lastErr||new Error('CAMERA_FAILED');
+}
 async function startLive(){
   if(liveStream||page!=='home'||document.hidden)return;
+  if(!navigator.mediaDevices?.getUserMedia){
+    $('cameraHint').textContent='このブラウザはカメラ起動に対応していません。';
+    return;
+  }
   const token=++liveToken;
   $('cameraHint').textContent='カメラを起動しています...';
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({
-      video:{
-        facingMode:{ideal:'environment'},
-        width:{ideal:3840},
-        height:{ideal:2160}
-      },
-      audio:false
-    });
+    const stream=await getCameraStream();
     if(token!==liveToken||page!=='home'||document.hidden){stream.getTracks().forEach(t=>t.stop());return}
     liveStream=stream;
     videoTrack=stream.getVideoTracks()[0]||null;
-    if(videoTrack){
-      const caps=videoTrack.getCapabilities?videoTrack.getCapabilities():{};
-      if(caps.zoom){
-        hasHardwareZoom=true;
-        minZoom=caps.zoom.min||1;
-        maxZoom=Math.min(caps.zoom.max||3, 4);
-      }else{
-        hasHardwareZoom=false;minZoom=1;maxZoom=3;
-      }
-      if(caps.focusMode && caps.focusMode.includes('continuous')){
-        videoTrack.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
-      }
-      if('ImageCapture' in window){
-        try{imageCapturer=new ImageCapture(videoTrack)}catch{imageCapturer=null}
-      }
+    hwZoom=false;minZoom=1;maxZoom=3;zoomLevel=1;
+    if(videoTrack?.getCapabilities){
+      try{
+        const caps=videoTrack.getCapabilities();
+        if(caps.zoom){hwZoom=true;minZoom=caps.zoom.min||1;maxZoom=Math.min(caps.zoom.max||4,5);zoomLevel=1}
+      }catch{}
     }
-    applyZoom(1);
-    $('liveView').srcObject=stream;$('liveView').hidden=false;$('cameraHint').hidden=true;
-    $('cameraGrid').hidden=!gridOn;$('zoomPill').hidden=false;$('liveStart').textContent='停止';
-    await $('liveView').play();
+    const v=$('liveView');
+    v.srcObject=stream;
+    v.hidden=false;$('cameraHint').hidden=true;$('cameraGrid').hidden=!gridOn;$('zoomBar').hidden=false;
+    $('liveStart').textContent='停止';
+    updateZoomUI();
+    await v.play().catch(()=>{});
   }catch(e){
-    if(token===liveToken){stopLive();status('カメラを起動できません。ブラウザのカメラ権限を許可してください。')}
+    if(token===liveToken){
+      stopLive();
+      $('cameraHint').textContent='カメラを起動できませんでした。「プレビュー開始」を押すかカメラ権限を確認してください。';
+    }
   }
 }
-
-async function triggerFocus(clientX, clientY){
-  if(!liveStream||!videoTrack)return;
-  const box=$('cameraBox').getBoundingClientRect();
-  const ring=$('focusRing');
-  ring.style.left=(clientX-box.left)+'px';
-  ring.style.top=(clientY-box.top)+'px';
-  ring.classList.remove('show');
-  void ring.offsetWidth;
-  ring.classList.add('show');
-  clearTimeout(focusTimer);
-  focusTimer=setTimeout(()=>ring.classList.remove('show'),900);
-
-  const nx=clamp((clientX-box.left)/box.width,0,1);
-  const ny=clamp((clientY-box.top)/box.height,0,1);
-  const caps=videoTrack.getCapabilities?videoTrack.getCapabilities():{};
-  const adv={};
-  if(caps.focusMode){
-    if(caps.focusMode.includes('single-shot'))adv.focusMode='single-shot';
-    else if(caps.focusMode.includes('continuous'))adv.focusMode='continuous';
-  }
-  if(caps.pointsOfInterest)adv.pointsOfInterest=[{x:nx,y:ny}];
-  if(Object.keys(adv).length){
-    try{
-      await videoTrack.applyConstraints({advanced:[adv]});
-      if(adv.focusMode==='single-shot' && caps.focusMode.includes('continuous')){
-        setTimeout(()=>videoTrack?.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{}),1200);
-      }
-    }catch{}
-  }
-}
-
-$('cameraBox').addEventListener('pointerdown',e=>{
-  if(e.target.closest('#zoomPill')||!liveStream)return;
-  if(e.isPrimary)triggerFocus(e.clientX,e.clientY);
-});
-
-$('cameraBox').addEventListener('touchstart',e=>{
-  if(e.touches.length===2&&liveStream){
-    const dx=e.touches[0].clientX-e.touches[1].clientX;
-    const dy=e.touches[0].clientY-e.touches[1].clientY;
-    pinchStartDist=Math.hypot(dx,dy);
-    pinchStartZoom=currentZoom;
-  }
-},{passive:true});
-
-$('cameraBox').addEventListener('touchmove',e=>{
-  if(e.touches.length===2&&pinchStartDist>0&&liveStream){
-    const dx=e.touches[0].clientX-e.touches[1].clientX;
-    const dy=e.touches[0].clientY-e.touches[1].clientY;
-    const dist=Math.hypot(dx,dy);
-    applyZoom(pinchStartZoom*(dist/pinchStartDist));
-  }
-},{passive:true});
-
-$('cameraBox').addEventListener('touchend',()=>{pinchStartDist=0},{passive:true});
-
-$('zoomPill').addEventListener('click',e=>{
-  const btn=e.target.closest('button[data-zoom]');
-  if(btn)applyZoom(parseFloat(btn.dataset.zoom));
-});
-
 $('liveStart').onclick=()=>{if(liveStream)stopLive();else startLive()};
-
-async function captureHighResBlob(){
-  const v=$('liveView');
-  if(imageCapturer && typeof imageCapturer.takePhoto==='function'){
+document.querySelectorAll('#zoomBar button').forEach(b=>b.onclick=e=>{e.stopPropagation();setZoom(parseFloat(b.dataset.z))});
+const box=$('cameraBox');
+box.addEventListener('touchstart',e=>{
+  if(e.touches.length===2){
+    pinchStartDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    pinchStartZoom=zoomLevel;
+  }
+},{passive:true});
+box.addEventListener('touchmove',e=>{
+  if(e.touches.length===2&&pinchStartDist>0){
+    const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    setZoom(pinchStartZoom*(dist/pinchStartDist));
+  }
+},{passive:true});
+box.addEventListener('click',async e=>{
+  if(!liveStream||e.target.closest('button'))return;
+  const r=box.getBoundingClientRect();
+  const x=e.clientX-r.left,y=e.clientY-r.top;
+  const ring=$('focusRing');
+  ring.style.left=x+'px';ring.style.top=y+'px';
+  ring.classList.remove('show');void ring.offsetWidth;ring.classList.add('show');
+  clearTimeout(focusTimer);focusTimer=setTimeout(()=>ring.classList.remove('show'),900);
+  if(videoTrack?.applyConstraints&&videoTrack?.getCapabilities){
     try{
-      const photoBlob=await imageCapturer.takePhoto();
-      if(photoBlob && photoBlob.size>0){
-        if(!hasHardwareZoom && currentZoom>1){
-          const im=new Image(),u=URL.createObjectURL(photoBlob);
-          try{
-            im.src=u;await im.decode();
-            const c=document.createElement('canvas');
-            const sw=im.naturalWidth/currentZoom,sh=im.naturalHeight/currentZoom;
-            const sx=(im.naturalWidth-sw)/2,sy=(im.naturalHeight-sh)/2;
-            c.width=Math.round(sw);c.height=Math.round(sh);
-            c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
-            return await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
-          }finally{URL.revokeObjectURL(u)}
-        }
-        return photoBlob;
-      }
+      const caps=videoTrack.getCapabilities();
+      const adv=[];
+      if(caps.pointsOfInterest)adv.push({pointsOfInterest:[{x:x/r.width,y:y/r.height}]});
+      if(caps.focusMode?.includes('continuous'))adv.push({focusMode:'continuous'});
+      else if(caps.focusMode?.includes('single-shot'))adv.push({focusMode:'single-shot'});
+      if(adv.length)await videoTrack.applyConstraints({advanced:adv});
     }catch{}
   }
-  const c=document.createElement('canvas');
-  const vw=v.videoWidth,vh=v.videoHeight;
-  if(!hasHardwareZoom && currentZoom>1){
-    const sw=vw/currentZoom,sh=vh/currentZoom;
-    const sx=(vw-sw)/2,sy=(vh-sh)/2;
-    c.width=Math.round(sw);c.height=Math.round(sh);
-    c.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
-  }else{
-    c.width=vw;c.height=vh;
-    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-  }
-  return await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
-}
-
+});
 $('silentShutter').onclick=async()=>{
   const v=$('liveView');
   if(!liveStream||v.readyState<2){await startLive();return}
   const flash=$('cameraFlash');
   flash.classList.add('active');
   requestAnimationFrame(()=>requestAnimationFrame(()=>flash.classList.remove('active')));
-  const b=await captureHighResBlob();
+  const c=document.createElement('canvas');
+  const vw=v.videoWidth,vh=v.videoHeight;
+  const scale=(!hwZoom&&zoomLevel>1)?zoomLevel:1;
+  const sw=Math.round(vw/scale),sh=Math.round(vh/scale);
+  const sx=Math.round((vw-sw)/2),sy=Math.round((vh-sh)/2);
+  c.width=sw;c.height=sh;
+  c.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
   if(!b){status('撮影に失敗しました。');return}
   stopLive();
   await load(b);
 };
-
 $('gridToggle').onclick=()=>{gridOn=!gridOn;$('gridToggle').setAttribute('aria-pressed',String(gridOn));$('cameraGrid').hidden=!gridOn||!liveStream};
 $('upload').addEventListener('click',stopLive);$('settings').addEventListener('click',stopLive);const originalShow=show;show=function(p){if(p!=='home')stopLive();originalShow(p);if(p==='home')startLive()};document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLive();else if(page==='home')startLive()});window.addEventListener('pagehide',stopLive);
 startLive();
